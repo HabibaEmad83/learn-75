@@ -210,14 +210,30 @@
   var KEY = "learn75.v1";
 
   // أول يوم: بيتحط جاهز أول مرة بس، وبعد كده تقدر تعدّله أو تمسحه عادي
+  var VIBE_NOTES = [
+    "١. قبل أي أداة لازم تكون عندك فكرة، ومتسيبيش الـAI هو اللي يجيبها.",
+    "٢. مهارة grill me في Claude بتعمل انترفيو على فكرتك وتطلّع CLAUDE.md و PRD — نزّلهم في فولدر واحد وكل الشغل بعد كده مبني عليهم.",
+    "٣. اختاري الأداة حسب التحكم: Bolt و Lovable أسهل بس تحكم أقل، Cursor و Copilot محتاجين خلفية، و Claude Code الأقوى.",
+    "٤. الاشتراك المدفوع مش رفاهية — المجاني محدود جداً.",
+    "٥. البيئة مرة واحدة: VS Code + إكستنشن Claude Code، وافتحي فولدر المشروع نفسه.",
+    "٦. غيّري المود من Manual لـ Plan الأول، وراجعي الخطة قبل التنفيذ.",
+    "٧. اعملي MVP الأول — الميزة الأساسية بس.",
+    "٨. شغّلي find-skills قبل البناء عشان تلاقي أنسب المهارات لمشروعك.",
+    "٩. اختبري بـ TestSprite قبل النشر.",
+    "١٠. ارفعي الكود على GitHub الأول، والنشر على GitHub Pages ببلاش للمواقع الاستاتيكية."
+  ].join("\n");
+
   var SEED = {
     0: {
       text: "شرح ChatGPT للمبتدئين ٢٠٢٦ — تعلم استخدام ChatGPT من الصفر للاحتراف | فتحي وأبوسريع (Fathy & Abusrea) — فيديو ساعة ونص",
       done: true
     },
     1: {
-      text: "فيديو يوتيوب — https://youtu.be/wMb5mYvksiM",
-      done: true
+      text: "كورس Vibe coding — قناة اتعلم ببساطة (٣٥ دقيقة) — https://youtu.be/wMb5mYvksiM",
+      done: true,
+      notes: VIBE_NOTES,
+      // نصوص قديمة اتحطت قبل كده في نفس اليوم، بنستبدلها من غير ما نلمس أي كلام كتبته هي
+      also: ["فيديو يوتيوب — https://youtu.be/wMb5mYvksiM"]
     }
   };
 
@@ -266,10 +282,18 @@
     var changed = false;
     for (var k in SEED) {
       if (!Object.prototype.hasOwnProperty.call(SEED, k)) continue;
+      var seed = SEED[k];
       var cur = state[k];
-      var blank = !cur || (!cur.done && !String(cur.text || "").trim());
-      if (blank) {
-        state[k] = { text: SEED[k].text, done: !!SEED[k].done, notes: (cur && typeof cur.notes === "string") ? cur.notes : "" };
+      var curText = cur && typeof cur.text === "string" ? cur.text.trim() : "";
+      var blank = !cur || (!cur.done && !curText);
+      var oldSeed = !!cur && (seed.also || []).indexOf(curText) !== -1;
+      if (blank || oldSeed) {
+        var keepNotes = (cur && typeof cur.notes === "string") ? cur.notes : "";
+        state[k] = {
+          text: seed.text,
+          done: !!seed.done,
+          notes: seed.notes !== undefined ? seed.notes : keepNotes
+        };
         changed = true;
       }
     }
