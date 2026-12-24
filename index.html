@@ -205,6 +205,10 @@
     0: {
       text: "شرح ChatGPT للمبتدئين ٢٠٢٦ — تعلم استخدام ChatGPT من الصفر للاحتراف | فتحي وأبوسريع (Fathy & Abusrea) — فيديو ساعة ونص",
       done: true
+    },
+    1: {
+      text: "فيديو يوتيوب — https://youtu.be/wMb5mYvksiM",
+      done: true
     }
   };
 
@@ -248,11 +252,14 @@
       warnEl.classList.add("show");
     }
   }
+  // الترحيل: بيملا الأيام اللي لسه فاضية ومعلّمهاش، ومش بيلمس أي يوم تاني
   function applySeed() {
     var changed = false;
     for (var k in SEED) {
       if (!Object.prototype.hasOwnProperty.call(SEED, k)) continue;
-      if (!state[k]) {
+      var cur = state[k];
+      var blank = !cur || (!cur.done && !String(cur.text || "").trim());
+      if (blank) {
         state[k] = { text: SEED[k].text, done: !!SEED[k].done };
         changed = true;
       }
