@@ -130,6 +130,15 @@
   textarea:focus{outline:none;border-color:#E4B78F;box-shadow:0 0 0 3px rgba(227,168,92,.16);background:#fff}
   .card.done textarea:focus{box-shadow:0 0 0 3px rgba(92,133,103,.16);border-color:#BFD3C0}
 
+  .notes{margin-top:12px}
+  .note-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:0 3px 5px;line-height:1.5}
+  textarea.note-box{
+    margin-top:0;min-height:54px;font-size:13.5px;line-height:1.65;
+    background:#FDF8F0;border-color:#EDE1CC;
+  }
+  textarea.note-box::placeholder{color:#BFB29C}
+  .card.done textarea.note-box{text-decoration:none;color:#4B423A}
+
   footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
   .warn{display:none;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#FBEDE4;border:1px solid #EBCDBB;color:#8A4A2C;font-size:12.5px}
   .warn.show{display:block}
@@ -260,7 +269,7 @@
       var cur = state[k];
       var blank = !cur || (!cur.done && !String(cur.text || "").trim());
       if (blank) {
-        state[k] = { text: SEED[k].text, done: !!SEED[k].done };
+        state[k] = { text: SEED[k].text, done: !!SEED[k].done, notes: (cur && typeof cur.notes === "string") ? cur.notes : "" };
         changed = true;
       }
     }
@@ -287,8 +296,9 @@
   }
 
   function entry(i) {
-    if (!state[i]) state[i] = { text: "", done: false };
+    if (!state[i]) state[i] = { text: "", done: false, notes: "" };
     if (typeof state[i].text !== "string") state[i].text = "";
+    if (typeof state[i].notes !== "string") state[i].notes = "";
     state[i].done = !!state[i].done;
     return state[i];
   }
@@ -351,14 +361,31 @@
     ta.setAttribute("aria-label", "اتعلمت إيه في اليوم " + (i + 1));
     grow(ta);
 
+    var notesWrap = document.createElement("div");
+    notesWrap.className = "notes";
+    var noteLabel = document.createElement("label");
+    noteLabel.className = "note-label";
+    noteLabel.setAttribute("for", "notes-" + (i + 1));
+    noteLabel.textContent = "أهم حاجات مش عايزة أنساها";
+    var ta2 = document.createElement("textarea");
+    ta2.className = "note-box";
+    ta2.id = "notes-" + (i + 1);
+    ta2.value = e.notes;
+    ta2.rows = 2;
+    ta2.setAttribute("placeholder", "نقط قصيرة تحبي تفتكريها بعدين…");
+    grow(ta2);
+    notesWrap.appendChild(noteLabel);
+    notesWrap.appendChild(ta2);
+
     row.appendChild(num);
     row.appendChild(meta);
     row.appendChild(btn);
     li.appendChild(row);
     li.appendChild(ta);
+    li.appendChild(notesWrap);
     frag.appendChild(li);
 
-    nodes.push({ li: li, btn: btn, ta: ta, i: i });
+    nodes.push({ li: li, btn: btn, ta: ta, ta2: ta2, i: i });
 
     (function (idx, el) {
       el.btn.addEventListener("click", function () {
@@ -374,19 +401,27 @@
         grow(el.ta);
         save();
       });
-    })(i, { li: li, btn: btn, ta: ta });
+      el.ta2.addEventListener("input", function () {
+        entry(idx).notes = el.ta2.value;
+        grow(el.ta2);
+        save();
+      });
+    })(i, { li: li, btn: btn, ta: ta, ta2: ta2 });
   }
 
   listEl.appendChild(frag);
   for (var g = 0; g < nodes.length; g++) grow(nodes[g].ta);
 
   function growAll() {
-    for (var q = 0; q < nodes.length; q++) grow(nodes[q].ta);
+    for (var q = 0; q < nodes.length; q++) { grow(nodes[q].ta); grow(nodes[q].ta2); }
   }
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(growAll).catch(function () {});
   }
   window.addEventListener("load", growAll);
+  setTimeout(growAll, 250);
+  setTimeout(growAll, 800);
+  setTimeout(growAll, 1800);
   var rzTimer = null;
   window.addEventListener("resize", function () {
     clearTimeout(rzTimer);
