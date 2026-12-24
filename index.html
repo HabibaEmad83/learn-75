@@ -121,7 +121,7 @@
   .check:focus-visible,textarea:focus-visible,.ghost:focus-visible{outline:2px solid #C4623C;outline-offset:2px}
 
   textarea{
-    display:block;width:100%;margin-top:11px;min-height:70px;resize:none;
+    display:block;width:100%;margin-top:11px;min-height:70px;resize:none;overflow:hidden;
     border:1px solid var(--line);border-radius:13px;background:#FFFDF9;color:var(--ink);
     font-family:inherit;font-size:14.5px;line-height:1.7;padding:10px 12px;
     transition:border-color .18s, box-shadow .18s, background .18s;
@@ -372,6 +372,19 @@
 
   listEl.appendChild(frag);
   for (var g = 0; g < nodes.length; g++) grow(nodes[g].ta);
+
+  function growAll() {
+    for (var q = 0; q < nodes.length; q++) grow(nodes[q].ta);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(growAll).catch(function () {});
+  }
+  window.addEventListener("load", growAll);
+  var rzTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(growAll, 150);
+  });
 
   // ---------- meter ----------
   function renderMeter() {
