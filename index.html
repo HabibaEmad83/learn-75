@@ -139,6 +139,12 @@
   textarea.note-box::placeholder{color:#BFB29C}
   .card.done textarea.note-box{text-decoration:none;color:#4B423A}
 
+  /* لو المتصفح بيعرف يقيس الكادر لوحده، سيبيه هو اللي يحدد الطول */
+  @supports (field-sizing: content){
+    textarea{field-sizing:content;height:auto !important;min-height:70px}
+    textarea.note-box{min-height:54px}
+  }
+
   footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
   .warn{display:none;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#FBEDE4;border:1px solid #EBCDBB;color:#8A4A2C;font-size:12.5px}
   .warn.show{display:block}
@@ -209,7 +215,8 @@
   var TOTAL = 75;
   var KEY = "learn75.v1";
 
-  // أول يوم: بيتحط جاهز أول مرة بس، وبعد كده تقدر تعدّله أو تمسحه عادي
+  // نصوص جاهزة بتتحط في الكارت، بس لو الخانة فاضية — أي كلام تكتبه هي بيفضل هو اللي بيظهر
+  // VIBE_NOTES = ملاحظات كارت الجمعة القديمة (كورس Vibe coding)، محفوظة هنا عشان نعرف نفرّق بين كلامنا وكلامها
   var VIBE_NOTES = [
     "١. قبل أي أداة لازم تكون عندك فكرة، ومتسيبيش الـAI هو اللي يجيبها.",
     "٢. مهارة grill me في Claude بتعمل انترفيو على فكرتك وتطلّع CLAUDE.md و PRD — نزّلهم في فولدر واحد وكل الشغل بعد كده مبني عليهم.",
@@ -223,6 +230,14 @@
     "١٠. ارفعي الكود على GitHub الأول، والنشر على GitHub Pages ببلاش للمواقع الاستاتيكية."
   ].join("\n");
 
+  var FLOW_NOTES = [
+    "١. ستوري بورد ستوديو: تلزقي السكريبت إنجليزي مقسّم مشاهد، و Auto-fill يلتقط الشخصيات والأماكن لوحده، وتظبطي عدد الفريمات. مهم: Save Story قبل Done، وإلا الصفحة بتفضى.",
+    "٢. ثبات الشخصية: Character Sheet الأول، وبعدها بورتريه وجسم كامل، ونفس صورة الشخصية تتسحب في كل مشهد.",
+    "٣. Mockup و Image Editor: تركيب اللوجو على حيطة أو بوستر أو شاشة، وتحرير جوه فلو نفسه.",
+    "٤. تول مخصصة: My Tools ← Create New Tool. تعملي أداة كاميرا كنترولر بالزوايا والمنظور، لأنها مش موجودة أصلًا.",
+    "٥. حدود لازم تعرفيها: مفيش قص من نص الكليب، القص من الأول أو الآخر بس، فالتقطيع الدقيق يتعمل في المونتاج."
+  ].join("\n");
+
   var SEED = {
     0: {
       text: "شرح ChatGPT للمبتدئين ٢٠٢٦ — تعلم استخدام ChatGPT من الصفر للاحتراف | فتحي وأبوسريع (Fathy & Abusrea) — فيديو ساعة ونص",
@@ -234,6 +249,11 @@
       notes: VIBE_NOTES,
       // نصوص قديمة اتحطت قبل كده في نفس اليوم، بنستبدلها من غير ما نلمس أي كلام كتبته هي
       also: ["فيديو يوتيوب — https://youtu.be/wMb5mYvksiM"]
+    },
+    2: {
+      text: "Google Flow — اللي يفيدني في شغل الفيلم",
+      done: false,
+      notes: FLOW_NOTES
     }
   };
 
@@ -277,7 +297,7 @@
       warnEl.classList.add("show");
     }
   }
-  // الترحيل: بيملا الأيام اللي لسه فاضية ومعلّمهاش، ومش بيلمس أي يوم تاني
+  // الترحيل: بيملا الأيام اللي لسه فاضية أو اللي فيها نص قديم من عندنا، ومش بيلمس أي كلام كتبته هي
   function applySeed() {
     var changed = false;
     for (var k in SEED) {
@@ -285,17 +305,22 @@
       var seed = SEED[k];
       var cur = state[k];
       var curText = cur && typeof cur.text === "string" ? cur.text.trim() : "";
+      var curNotes = cur && typeof cur.notes === "string" ? cur.notes : "";
       var blank = !cur || (!cur.done && !curText);
-      var oldSeed = !!cur && (seed.also || []).indexOf(curText) !== -1;
-      if (blank || oldSeed) {
-        var keepNotes = (cur && typeof cur.notes === "string") ? cur.notes : "";
-        state[k] = {
-          text: seed.text,
-          done: !!seed.done,
-          notes: seed.notes !== undefined ? seed.notes : keepNotes
-        };
-        changed = true;
-      }
+      var oldSeed = !!cur && ((seed.also || []).indexOf(curText) !== -1 ||
+        (seed.alsoPrefix || []).some(function (p) { return curText.indexOf(p) === 0; }));
+      if (!blank && !oldSeed) continue;
+
+      // الملاحظات: بنكتب بتاعتنا بس لو خانتها فاضية أو لسه فيها ملاحظاتنا القديمة
+      var notesAreOurs = curNotes.trim() === "" ||
+        (seed.oldNotes || []).some(function (n) { return n.trim() === curNotes.trim(); });
+
+      state[k] = {
+        text: seed.text,
+        done: !!(cur && cur.done) || !!seed.done,
+        notes: notesAreOurs ? (seed.notes !== undefined ? seed.notes : curNotes) : curNotes
+      };
+      changed = true;
     }
     return changed;
   }
@@ -314,7 +339,10 @@
     }, 180);
   }
 
+  var AUTOSIZE = !!(window.CSS && CSS.supports && CSS.supports("field-sizing", "content"));
+
   function grow(el) {
+    if (AUTOSIZE) return;
     el.style.height = "auto";
     el.style.height = Math.max(70, el.scrollHeight) + "px";
   }
@@ -434,7 +462,7 @@
   }
 
   listEl.appendChild(frag);
-  for (var g = 0; g < nodes.length; g++) grow(nodes[g].ta);
+  for (var g = 0; g < nodes.length; g++) { grow(nodes[g].ta); grow(nodes[g].ta2); }
 
   function growAll() {
     for (var q = 0; q < nodes.length; q++) { grow(nodes[q].ta); grow(nodes[q].ta2); }
@@ -442,10 +470,16 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(growAll).catch(function () {});
   }
+  // الخط بيوصل بعد الرسم، فلازم نقيس تاني كل ما خط جديد يخلص تحميل
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener("loadingdone", growAll);
+  }
   window.addEventListener("load", growAll);
   setTimeout(growAll, 250);
   setTimeout(growAll, 800);
   setTimeout(growAll, 1800);
+  setTimeout(growAll, 3000);
+  setTimeout(growAll, 5000);
   var rzTimer = null;
   window.addEventListener("resize", function () {
     clearTimeout(rzTimer);
