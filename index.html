@@ -145,6 +145,27 @@
     textarea.note-box{min-height:54px}
   }
 
+  /* ---------- أدوات ---------- */
+  .tools-strip{
+    margin-top:16px;padding:11px 12px 12px;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,#FFFDF8 0%, #FBF3E6 100%);
+  }
+  .tools-title{
+    margin:0 2px 8px;font-size:12.5px;font-weight:700;color:var(--muted);
+    display:flex;align-items:center;gap:6px;
+  }
+  .tools-title::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
+  .tools-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .tchip{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:12.5px;font-weight:600;color:#7A4527;text-decoration:none;
+    background:#fff;border:1px solid #E7D6BE;border-radius:999px;padding:6px 11px;
+    transition:background .18s,border-color .18s,transform .1s;
+  }
+  .tchip:hover{background:#FFF7EC;border-color:#DFC7A6}
+  .tchip:active{transform:scale(.97)}
+  .tchip span{font-size:11px;opacity:.5}
+
   footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
   .warn{display:none;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#FBEDE4;border:1px solid #EBCDBB;color:#8A4A2C;font-size:12.5px}
   .warn.show{display:block}
@@ -199,6 +220,17 @@
 
 <main class="wrap">
   <div class="warn" id="warn">المتصفح مش بيسمح بالحفظ التلقائي هنا، فاستخدمي «تصدير» عشان تحتفظي بنسخة.</div>
+  <section class="tools-strip" aria-labelledby="toolsTitle">
+    <h2 class="tools-title" id="toolsTitle">أدوات</h2>
+    <div class="tools-chips">
+      <a class="tchip" href="https://www.youtube.com/watch?v=Qh9Pykn2qw8" target="_blank" rel="noopener">فيديو الشرح <span>↗</span></a>
+      <a class="tchip" href="https://flow.google.com/shared/tool/8ee8c29a-d09b-407e-ad97-def1fc027db0" target="_blank" rel="noopener">كاميرا كنترولر — Flow <span>↗</span></a>
+      <a class="tchip" href="https://docs.google.com/document/d/17zrmI0n78zeL51rpD0gg_r1Zvl_3NXOjqj7O6XwolK0/edit?usp=sharing" target="_blank" rel="noopener">برومبت الكراكتر شيت <span>↗</span></a>
+      <a class="tchip" href="https://chat.whatsapp.com/EUNckov3LoQ5PknUtl4tIy" target="_blank" rel="noopener">جروب الواتساب <span>↗</span></a>
+      <a class="tchip" href="https://t.me/melsawaf70" target="_blank" rel="noopener">قناة التليجرام <span>↗</span></a>
+    </div>
+  </section>
+
   <ol class="list" id="list" aria-label="أيام التعلّم"></ol>
   <footer>
     كل حاجة بتتحفظ في المتصفح على جهازك.<br>
