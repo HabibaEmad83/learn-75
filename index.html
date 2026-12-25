@@ -145,17 +145,21 @@
     textarea.note-box{min-height:54px}
   }
 
-  /* ---------- أدوات ---------- */
-  .tools-strip{
-    margin-top:16px;padding:11px 12px 12px;border:1px solid var(--line);border-radius:14px;
-    background:linear-gradient(180deg,#FFFDF8 0%, #FBF3E6 100%);
+  /* ---------- أدوات اليوم (جوه الكارت) ---------- */
+  .card-tools{margin-top:11px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  .tools-toggle{
+    appearance:none;border:1px dashed #E0CFB4;background:#FFFDF8;color:#8A5B33;
+    font-family:inherit;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;
+    transition:background .18s,border-color .18s,transform .1s;
   }
-  .tools-title{
-    margin:0 2px 8px;font-size:12.5px;font-weight:700;color:var(--muted);
-    display:flex;align-items:center;gap:6px;
-  }
-  .tools-title::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
-  .tools-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .tools-toggle:hover{background:#FFF6E9;border-color:#D8BE9B}
+  .tools-toggle:active{transform:scale(.97)}
+  .tools-toggle svg{width:11px;height:11px;flex:0 0 auto;transition:transform .2s}
+  .tools-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .card.done .tools-toggle{border-color:#CFDECB;color:#4F6E58;background:#FFFDF9}
+  .tools-list{display:flex;flex-wrap:wrap;gap:7px}
+  .tools-list[hidden]{display:none}
   .tchip{
     display:inline-flex;align-items:center;gap:4px;
     font-size:12.5px;font-weight:600;color:#7A4527;text-decoration:none;
@@ -220,17 +224,6 @@
 
 <main class="wrap">
   <div class="warn" id="warn">المتصفح مش بيسمح بالحفظ التلقائي هنا، فاستخدمي «تصدير» عشان تحتفظي بنسخة.</div>
-  <section class="tools-strip" aria-labelledby="toolsTitle">
-    <h2 class="tools-title" id="toolsTitle">أدوات</h2>
-    <div class="tools-chips">
-      <a class="tchip" href="https://www.youtube.com/watch?v=Qh9Pykn2qw8" target="_blank" rel="noopener">فيديو الشرح <span>↗</span></a>
-      <a class="tchip" href="https://flow.google.com/shared/tool/8ee8c29a-d09b-407e-ad97-def1fc027db0" target="_blank" rel="noopener">كاميرا كنترولر — Flow <span>↗</span></a>
-      <a class="tchip" href="https://docs.google.com/document/d/17zrmI0n78zeL51rpD0gg_r1Zvl_3NXOjqj7O6XwolK0/edit?usp=sharing" target="_blank" rel="noopener">برومبت الكراكتر شيت <span>↗</span></a>
-      <a class="tchip" href="https://chat.whatsapp.com/EUNckov3LoQ5PknUtl4tIy" target="_blank" rel="noopener">جروب الواتساب <span>↗</span></a>
-      <a class="tchip" href="https://t.me/melsawaf70" target="_blank" rel="noopener">قناة التليجرام <span>↗</span></a>
-    </div>
-  </section>
-
   <ol class="list" id="list" aria-label="أيام التعلّم"></ol>
   <footer>
     كل حاجة بتتحفظ في المتصفح على جهازك.<br>
@@ -270,10 +263,30 @@
     "٥. حدود لازم تعرفيها: مفيش قص من نص الكليب، القص من الأول أو الآخر بس، فالتقطيع الدقيق يتعمل في المونتاج."
   ].join("\n");
 
+  var CHATGPT_NOTES = [
+    "ChatGPT — الأدوات اللي بتوفر وقت:",
+    "١. Projects: تجميع الشاتات في مشروع واحد بملفات وتعليمات ثابتة، فمش بتبدأ من الصفر كل مرة.",
+    "٢. الربط (Connectors): توصيل ChatGPT بـ Drive و GitHub وأدوات تانية، فيقرأ من ملفاتك على طول.",
+    "٣. Canvas: مساحة تحرير جانب الشات، تعدّل فيها النص أو الكود وتشوف النتيجة فورًا.",
+    "٤. البرومبت: كل ما تحدي الدور والمطلوب والشكل والقيود، النتيجة تبقى أدق."
+  ].join("\n");
+
+  // أدوات كل يوم: مفتاحها رقم اليوم (0 = أول يوم). الزرار بيظهر بس في الأيام اللي ليها أدوات
+  var DAY_TOOLS = {
+    2: [
+      { label: "فيديو شرح Google Flow", href: "https://www.youtube.com/watch?v=Qh9Pykn2qw8" },
+      { label: "كاميرا كنترولر — Flow", href: "https://flow.google.com/shared/tool/8ee8c29a-d09b-407e-ad97-def1fc027db0" },
+      { label: "برومبت الكراكتر شيت", href: "https://docs.google.com/document/d/17zrmI0n78zeL51rpD0gg_r1Zvl_3NXOjqj7O6XwolK0/edit?usp=sharing" },
+      { label: "جروب الواتساب", href: "https://chat.whatsapp.com/EUNckov3LoQ5PknUtl4tIy" },
+      { label: "قناة التليجرام", href: "https://t.me/melsawaf70" }
+    ]
+  };
+
   var SEED = {
     0: {
       text: "شرح ChatGPT للمبتدئين ٢٠٢٦ — تعلم استخدام ChatGPT من الصفر للاحتراف | فتحي وأبوسريع (Fathy & Abusrea) — فيديو ساعة ونص",
-      done: true
+      done: true,
+      notes: CHATGPT_NOTES
     },
     1: {
       text: "كورس Vibe coding — قناة اتعلم ببساطة (٣٥ دقيقة) — https://youtu.be/wMb5mYvksiM",
@@ -329,7 +342,7 @@
       warnEl.classList.add("show");
     }
   }
-  // الترحيل: بيملا الأيام اللي لسه فاضية أو اللي فيها نص قديم من عندنا، ومش بيلمس أي كلام كتبته هي
+  // الترحيل: بيملا الأيام اللي لسه فاضية أو اللي فيها نص من عندنا، ومش بيلمس أي كلام كتبته هي
   function applySeed() {
     var changed = false;
     for (var k in SEED) {
@@ -339,19 +352,20 @@
       var curText = cur && typeof cur.text === "string" ? cur.text.trim() : "";
       var curNotes = cur && typeof cur.notes === "string" ? cur.notes : "";
       var blank = !cur || (!cur.done && !curText);
-      var oldSeed = !!cur && ((seed.also || []).indexOf(curText) !== -1 ||
+      var ours = !!cur && (curText === seed.text ||
+        (seed.also || []).indexOf(curText) !== -1 ||
         (seed.alsoPrefix || []).some(function (p) { return curText.indexOf(p) === 0; }));
-      if (!blank && !oldSeed) continue;
+      if (!blank && !ours) continue;   // خانة فيها كلامها هي: منلمسهاش
 
       // الملاحظات: بنكتب بتاعتنا بس لو خانتها فاضية أو لسه فيها ملاحظاتنا القديمة
       var notesAreOurs = curNotes.trim() === "" ||
         (seed.oldNotes || []).some(function (n) { return n.trim() === curNotes.trim(); });
+      var nextNotes = notesAreOurs ? (seed.notes !== undefined ? seed.notes : curNotes) : curNotes;
+      var nextDone = !!(cur && cur.done) || !!seed.done;
 
-      state[k] = {
-        text: seed.text,
-        done: !!(cur && cur.done) || !!seed.done,
-        notes: notesAreOurs ? (seed.notes !== undefined ? seed.notes : curNotes) : curNotes
-      };
+      if (cur && curText === seed.text && curNotes === nextNotes && !!cur.done === nextDone) continue;
+
+      state[k] = { text: seed.text, done: nextDone, notes: nextNotes };
       changed = true;
     }
     return changed;
@@ -392,6 +406,7 @@
   if (applySeed()) save();
 
   var todayIndex = dayDiff(START, new Date());
+  var CARET_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5.2 5.2L20 6.6"/></svg>';
 
   var frag = document.createDocumentFragment();
@@ -467,6 +482,50 @@
     li.appendChild(row);
     li.appendChild(ta);
     li.appendChild(notesWrap);
+
+    if (DAY_TOOLS[i]) {
+      var toolsWrap = document.createElement("div");
+      toolsWrap.className = "card-tools";
+
+      var toolsBtn = document.createElement("button");
+      toolsBtn.type = "button";
+      toolsBtn.className = "tools-toggle";
+      toolsBtn.setAttribute("aria-expanded", "false");
+      toolsBtn.innerHTML = "أدوات " + CARET_SVG;
+
+      var toolsList = document.createElement("div");
+      toolsList.className = "tools-list";
+      toolsList.id = "tools-" + (i + 1);
+      toolsList.hidden = true;
+      toolsBtn.setAttribute("aria-controls", toolsList.id);
+
+      for (var t = 0; t < DAY_TOOLS[i].length; t++) {
+        var tool = DAY_TOOLS[i][t];
+        var a2 = document.createElement("a");
+        a2.className = "tchip";
+        a2.href = tool.href;
+        a2.target = "_blank";
+        a2.rel = "noopener";
+        a2.appendChild(document.createTextNode(tool.label + " "));
+        var arrow = document.createElement("span");
+        arrow.textContent = "↗";
+        a2.appendChild(arrow);
+        toolsList.appendChild(a2);
+      }
+
+      toolsWrap.appendChild(toolsBtn);
+      toolsWrap.appendChild(toolsList);
+      li.appendChild(toolsWrap);
+
+      (function (b2, l2) {
+        b2.addEventListener("click", function () {
+          var open = b2.getAttribute("aria-expanded") === "true";
+          b2.setAttribute("aria-expanded", open ? "false" : "true");
+          l2.hidden = open;
+        });
+      })(toolsBtn, toolsList);
+    }
+
     frag.appendChild(li);
 
     nodes.push({ li: li, btn: btn, ta: ta, ta2: ta2, i: i });
